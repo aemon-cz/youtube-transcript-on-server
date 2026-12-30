@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "youtube-transcript-on-server"
+version = "0.1.0"
+description = "YouTube transcripts in Python when youtube-transcript-api raises RequestBlocked or IpBlocked on a cloud server"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Aemon" }]
+keywords = ["youtube", "transcript", "captions", "subtitles", "RequestBlocked", "IpBlocked", "apify"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/aemon-cz/youtube-transcript-on-server"
+"Apify Actor" = "https://apify.com/aemon/youtube-transcript-scraper"
+
+[tool.setuptools]
+py-modules = ["youtube_transcript_on_server"]
