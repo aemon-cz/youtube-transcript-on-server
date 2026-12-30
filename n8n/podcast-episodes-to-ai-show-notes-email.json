@@ -1,0 +1,280 @@
+{
+  "name": "New podcast episodes to AI show notes by email (summary, chapters, quotes)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## New podcast episodes to AI show notes by email\n\n### How it works\nFor podcast fans, researchers and producers who want the gist of new episodes without listening to every one. Every morning at 7:00 the workflow checks the shows you follow (Apple Podcasts links or RSS feeds) and sends episodes published since the last run to the [Podcast to Text](https://apify.com/aemon/podcast-audio-to-text) Actor on Apify. It transcribes them and writes an **AI summary, key takeaways, timestamped chapters and notable quotes**. You get one email per new episode with a link to listen. The last run time is stored in workflow static data, so each episode is sent once.\n\n### Setup\n1. Create an Apify account (the free plan includes monthly credit) and copy your API token from Apify Console → Settings → API & Integrations.\n2. In **Transcribe & summarise episodes**, create a Header Auth credential: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`.\n3. In **Send show notes**, connect Gmail.\n4. Put your podcast links and email address in **Settings**, click *Test workflow*, check your inbox, then activate.\n\n### Customization\nChange the schedule or the number of episodes per show in **Settings**, or replace Gmail with Slack, Notion or Telegram. Audio is billed by the minute and the summary is an add-on: current prices are on the Actor's [Pricing tab](https://apify.com/aemon/podcast-audio-to-text/pricing). Static data is only saved for active (production) runs, so manual test runs always look back 24 hours. One run waits up to 5 minutes, which covers one or two hour-long episodes.",
+        "height": 760,
+        "width": 540
+      },
+      "id": "6768ecc5-11ce-4200-8bff-ab541618efb9",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Configure\nRuns every day at 7:00. Edit the podcasts, email and episode limit in **Settings**.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      },
+      "id": "0cadcc46-3930-4a59-bf8b-f57194c3ca44",
+      "name": "Configure",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Transcribe and summarise\nAsks Podcast to Text for episodes since the last run, with an AI summary and chapters.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      },
+      "id": "a9425d9f-b4ea-44f0-ad50-825cccd254ba",
+      "name": "Transcribe and summarise",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Email the show notes\nSkips episodes already sent and emails one summary per new episode.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      },
+      "id": "723e83ca-e31d-4b9c-a76f-907cfa2494f2",
+      "name": "Email the show notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### ⚠️ Apify token\nCreate a **Header Auth** credential in this node: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`. Never paste the token into the URL or body.",
+        "height": 170,
+        "width": 300,
+        "color": 3
+      },
+      "id": "268b74ad-1403-46d9-bc62-e1e81bf5d59c",
+      "name": "Apify token",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "138c6424-318f-4a61-97c3-1d463aaf1014",
+      "name": "Every day at 7:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e8bc9487-ff32-49d9-a5c2-6a8e20e80049",
+              "name": "podcasts",
+              "value": "https://podcasts.apple.com/us/podcast/npr-news-now/id121493675",
+              "type": "string"
+            },
+            {
+              "id": "a6d6e539-dc2b-4001-9a1e-c0c0e9a3cd3a",
+              "name": "sendTo",
+              "value": "you@example.com",
+              "type": "string"
+            },
+            {
+              "id": "a6c4be75-b0c8-4a40-8d70-ad3991e8fb51",
+              "name": "maxEpisodesPerPodcast",
+              "value": 3,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2edd0021-fb3e-4884-94cf-657b5cb0fc73",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Episodes published since the previous run (yesterday on the first run).\nconst s = $input.first().json;\nconst state = $getWorkflowStaticData('global');\nconst since = state.lastRun || new Date(Date.now() - 24 * 3600 * 1000).toISOString();\nstate.lastRun = new Date().toISOString();\nconst urls = String(s.podcasts).split('\\n').map((u) => u.trim()).filter(Boolean);\nreturn [{ json: { since, input: {\n    urls,\n    maxEpisodesPerPodcast: Number(s.maxEpisodesPerPodcast) || 3,\n    publishedAfter: since.slice(0, 10),\n    aiSummary: true,\n    includeSegments: false,\n} } }];"
+      },
+      "id": "ce11face-b15e-4462-9839-8a80ce99804a",
+      "name": "Build Actor input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/aemon~podcast-audio-to-text/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "300"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.input) }}",
+        "options": {
+          "timeout": 330000
+        }
+      },
+      "id": "ac73ed59-ea2b-475d-b1db-d5cecd38ebbf",
+      "name": "Transcribe & summarise episodes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One email per new episode with the AI show notes.\nconst since = $('Build Actor input').first().json.since;\nconst sendTo = $('Settings').first().json.sendTo;\nreturn $input.all()\n    .map((i) => i.json)\n    .filter((e) => e.status === 'ok' && e.aiSummary && (!e.publishedAt || e.publishedAt > since))\n    .map((e) => {\n        const s = e.aiSummary;\n        const lines = [\n            e.podcastTitle + ': ' + e.episodeTitle,\n            '',\n            s.summary,\n            '',\n            'Key points:',\n            ...s.keyPoints.map((p) => '• ' + p),\n            '',\n            'Chapters:',\n            s.chaptersText,\n        ];\n        if (s.quotes.length) lines.push('', 'Quotes:', ...s.quotes.map((q) => '\"' + q + '\"'));\n        lines.push('', 'Listen: ' + (e.episodeUrl || e.audioUrl));\n        return { json: { sendTo, subject: '🎙️ ' + e.podcastTitle + ': ' + e.episodeTitle, body: lines.join('\\n') } };\n    });"
+      },
+      "id": "019ca134-66cd-4738-aac1-8dc317e42432",
+      "name": "Write show notes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.sendTo }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "65abf980-03d7-48c1-be02-235d98e50912",
+      "name": "Send show notes",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1140,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 7:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Build Actor input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Actor input": {
+      "main": [
+        [
+          {
+            "node": "Transcribe & summarise episodes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe & summarise episodes": {
+      "main": [
+        [
+          {
+            "node": "Write show notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write show notes": {
+      "main": [
+        [
+          {
+            "node": "Send show notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

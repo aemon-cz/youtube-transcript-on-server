@@ -1,0 +1,297 @@
+{
+  "name": "Weekly TikTok competitor hooks to Google Sheets (AI analysis)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly TikTok competitor hooks to Google Sheets\n\n### How it works\nFor marketers and creators tracking which TikTok hooks work. Every Monday at 8:00 the workflow takes the TikTok profiles in **Settings**, finds the videos they posted in the last 7 days and sends them to the [Video to Text](https://apify.com/aemon/video-to-text-for-ai) Actor on Apify. It transcribes each video, reads the on-screen text and uses AI to extract the **hook, summary, call to action, content type and topics**. Each video becomes one row in Google Sheets, keyed by its video ID.\n\n### Setup\n1. Create an Apify account (there is a free plan) and copy your API token from Apify Console → Settings → API & Integrations.\n2. In **Transcribe & analyse videos**, create a Header Auth credential: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`.\n3. Create a sheet whose first row has these column names: videoId, checkedAt, published, creator, views, likes, hook, summary, callToAction, contentType, sentiment, topics, onScreenText, url, transcript. In **Append to Google Sheets**, connect Google and select that sheet, then check that **Mapping Column Mode** is *Map Automatically* and **Column to match on** is videoId.\n4. In **Settings**, replace the example profile with yours (one link per line), click *Test workflow*, check the sheet, then activate.\n\n### Customization\nChange the schedule, videos per profile or on-screen text in **Settings**. AI analysis and on-screen text are paid add-ons; current prices are on the Actor's [Pricing tab](https://apify.com/aemon/video-to-text-for-ai/pricing).\n\n**Limits:** every run is billed for the videos it processes, a manual re-run too. A re-run updates the rows already in the sheet and adds only new videos. The call waits up to 5 minutes; a longer list stops early and skips the rest. If the call still times out, nothing is written, but the videos it processed are billed. Keep lists short.",
+        "height": 760,
+        "width": 540
+      },
+      "id": "b5a5219d-6df8-4d42-856e-f8cb37514865",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Configure\nRuns every Monday at 8:00. Edit the profiles and options in **Settings**.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      },
+      "id": "554098fd-2fe6-4591-992f-cd09853a094c",
+      "name": "Configure",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Transcribe and analyse\nBuilds the Actor input for the last 7 days and runs Video to Text on Apify. Returns one item per video.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      },
+      "id": "f0b6333a-1629-4d22-abe2-2429ee212cec",
+      "name": "Transcribe and analyse",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Save to Google Sheets\nKeeps successful videos and writes one row per video, matched on videoId: a new video adds a row, a known one updates it.",
+        "height": 340,
+        "width": 460,
+        "color": 7
+      },
+      "id": "47bb06ab-fdaa-48c5-9a68-a2606fd817af",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### ⚠️ Apify token\nCreate a **Header Auth** credential in this node: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`. Never paste the token into the URL or body.",
+        "height": 170,
+        "width": 300,
+        "color": 3
+      },
+      "id": "db93740f-c3a8-4416-b138-c1963dc4586a",
+      "name": "Apify token",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "84bb95a2-4325-4403-a804-04529216fd2b",
+      "name": "Every Monday at 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b7d59bbb-733b-40e6-869b-2e353686dd5d",
+              "name": "tiktokProfiles",
+              "value": "https://www.tiktok.com/@apifylife",
+              "type": "string"
+            },
+            {
+              "id": "0c7b7eb3-cc44-480b-b839-be5dd01cfde9",
+              "name": "maxVideosPerProfile",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "17bf0d60-b8c5-42a7-b23c-0fc40853e70e",
+              "name": "readOnScreenText",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0dd5f261-b4f0-4ece-a01f-8b1d8a6c7f2e",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Videos from the last 7 days of every profile, with AI analysis.\nconst s = $input.first().json;\nconst urls = String(s.tiktokProfiles).split('\\n').map((u) => u.trim()).filter(Boolean);\nconst since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);\nreturn [{ json: { input: {\n    urls,\n    maxVideosPerUrl: Number(s.maxVideosPerProfile) || 20,\n    publishedAfter: since,\n    aiAnalysis: true,\n    extractOnScreenText: Boolean(s.readOnScreenText),\n} } }];"
+      },
+      "id": "c921fea2-9d7e-40cd-bde6-216428c05ebb",
+      "name": "Build Actor input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/aemon~video-to-text-for-ai/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "300"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.input) }}",
+        "options": {
+          "timeout": 330000
+        }
+      },
+      "id": "16ade3dc-6dfa-450f-8099-a5491b458177",
+      "name": "Transcribe & analyse videos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One clean row per successfully analysed video, keyed by videoId.\nconst checkedAt = new Date().toISOString();\nreturn $input.all()\n    .map((i) => i.json)\n    .filter((v) => v.status === 'ok')\n    .map((v) => ({ json: {\n        videoId: v.videoId || v.url,\n        checkedAt: checkedAt,\n        published: (v.publishedAt || '').slice(0, 10),\n        creator: v.author,\n        views: v.views,\n        likes: v.likes,\n        hook: v.aiAnalysis?.hook ?? '',\n        summary: v.aiAnalysis?.summary ?? '',\n        callToAction: v.aiAnalysis?.callToAction ?? '',\n        contentType: v.aiAnalysis?.contentType ?? '',\n        sentiment: v.aiAnalysis?.sentiment ?? '',\n        topics: (v.aiAnalysis?.topics || []).join(', '),\n        onScreenText: (v.onScreenText || []).join(' | '),\n        url: v.url,\n        transcript: v.text,\n    } }));"
+      },
+      "id": "921a3826-e767-47c3-b9f8-e22d06c2c2b6",
+      "name": "Format rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "videoId"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "3ef16343-db1e-42f1-b5fe-5ba99195bce0",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1140,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 8:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Build Actor input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Actor input": {
+      "main": [
+        [
+          {
+            "node": "Transcribe & analyse videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe & analyse videos": {
+      "main": [
+        [
+          {
+            "node": "Format rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

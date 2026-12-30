@@ -1,0 +1,290 @@
+{
+  "name": "Telegram bot: video link to transcript and AI summary (TikTok, Reels, YouTube)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Telegram bot: video link to transcript and AI summary\n\n### How it works\nA personal bot for saving ideas from short videos. Send it a link to a TikTok, Instagram Reel, X post, Facebook or YouTube video and it replies with the **summary, hook, key points, call to action and full transcript**, produced by the [Video to Text](https://apify.com/aemon/video-to-text-for-ai) Actor on Apify. Messages without a link get a short how-to reply. Private, removed or unsupported links get a clear error message instead of a silent failure, and they are not charged.\n\n### Setup\n1. Create a bot with @BotFather in Telegram and add its token as Telegram credentials in **Telegram Trigger** and **Reply**.\n2. Create an Apify account (the free plan includes monthly credit) and copy your API token from Apify Console → Settings → API & Integrations.\n3. In **Transcribe & analyse**, create a Header Auth credential: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`.\n4. Activate the workflow and send the bot a video link. Telegram needs a public webhook URL, so use n8n Cloud or a self-hosted instance reachable from the internet.\n\n### Customization\nAdd `extractOnScreenText: true` or `translateTo: \"es\"` to the input in **Find video link** to also read on-screen text or translate the transcript. Current prices are on the Actor's [Pricing tab](https://apify.com/aemon/video-to-text-for-ai/pricing). Telegram limits replies to 4,096 characters, so long transcripts are shortened.",
+        "height": 760,
+        "width": 540
+      },
+      "id": "9dc772a9-59f0-4764-bf78-e275696cc613",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Read the message\nTakes the first link in the message. Messages without a link get usage instructions.",
+        "height": 340,
+        "width": 680,
+        "color": 7
+      },
+      "id": "377ffee3-dc1e-4516-bc46-2c5d516568e2",
+      "name": "Read the message",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Transcribe and reply\nRuns Video to Text on Apify and sends the summary, hook and transcript back to the chat.",
+        "height": 340,
+        "width": 700,
+        "color": 7
+      },
+      "id": "6f6511ce-ecef-49f0-951d-bbebce02c0d4",
+      "name": "Transcribe and reply",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### ⚠️ Apify token\nCreate a **Header Auth** credential in this node: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`. Never paste the token into the URL or body.",
+        "height": 170,
+        "width": 300,
+        "color": 3
+      },
+      "id": "02b90e78-55d8-4343-9f8c-44ad13e614b5",
+      "name": "Apify token",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "838bd237-f11f-41f6-9f5b-0b6d5b032ee5",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "3a50eff7-2795-4b90-8520-552730550bab"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Takes the first link in the message; without a link the bot explains how to use it.\nconst message = $input.first().json.message || {};\nconst url = (String(message.text || '').match(/https?:\\/\\/\\S+/) || [])[0];\nreturn [{ json: { chatId: message.chat?.id, url, input: url ? { urls: [url], aiAnalysis: true } : null } }];"
+      },
+      "id": "7d23c435-244c-4007-ba9c-a4fcb943eef2",
+      "name": "Find video link",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3a78dcf-a355-470c-93f3-485a3e5d21c7",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "69a77269-6d88-4a61-bd58-b91e501891aa",
+      "name": "Has a link?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/aemon~video-to-text-for-ai/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "300"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.input) }}",
+        "options": {
+          "timeout": 330000
+        }
+      },
+      "id": "acc8dda0-7f28-4c5a-b6b8-f7a1710a5ec8",
+      "name": "Transcribe & analyse",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Telegram messages are limited to 4,096 characters, so the transcript is shortened if needed.\nconst chatId = $('Find video link').first().json.chatId;\nconst v = $input.first()?.json || {};\nlet text;\nif (v.status !== 'ok') {\n    text = 'Sorry, I could not transcribe this link: ' + (v.error || 'unknown error');\n} else {\n    const a = v.aiAnalysis || {};\n    const parts = [\n        '📝 ' + (a.summary || ''),\n        a.hook ? '🪝 Hook: ' + a.hook : '',\n        a.keyPoints?.length ? '✅ Key points:\\n' + a.keyPoints.map((p) => '• ' + p).join('\\n') : '',\n        a.callToAction ? '📣 Call to action: ' + a.callToAction : '',\n        '📄 Transcript:\\n' + (v.text || '(no speech)'),\n    ].filter(Boolean);\n    text = parts.join('\\n\\n');\n    if (text.length > 4000) text = text.slice(0, 3990) + '…';\n}\nreturn [{ json: { chatId, text } }];"
+      },
+      "id": "11db76c8-618e-466e-aaf8-5562e140aa7a",
+      "name": "Write reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6c569013-9374-4e60-95b6-5298b7f385ea",
+      "name": "Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1160,
+        200
+      ],
+      "webhookId": "3aa07d7b-2278-4992-ae8d-38a93a1040a1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { chatId: $input.first().json.chatId, text: 'Send me a link to a TikTok, Instagram Reel, X post, Facebook or YouTube video and I will reply with the transcript and an AI summary.' } }];"
+      },
+      "id": "e41449f5-76c5-4a62-84db-ede91b38ccac",
+      "name": "How to use",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Find video link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find video link": {
+      "main": [
+        [
+          {
+            "node": "Has a link?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a link?": {
+      "main": [
+        [
+          {
+            "node": "Transcribe & analyse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "How to use",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe & analyse": {
+      "main": [
+        [
+          {
+            "node": "Write reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write reply": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "How to use": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
