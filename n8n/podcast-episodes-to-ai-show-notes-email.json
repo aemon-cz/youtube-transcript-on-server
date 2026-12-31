@@ -3,11 +3,11 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## New podcast episodes to AI show notes by email\n\n### How it works\nFor podcast fans, researchers and producers who want the gist of new episodes without listening to every one. Every morning at 7:00 the workflow checks the shows you follow (Apple Podcasts links or RSS feeds) and sends episodes published since the last run to the [Podcast to Text](https://apify.com/aemon/podcast-audio-to-text) Actor on Apify. It transcribes them and writes an **AI summary, key takeaways, timestamped chapters and notable quotes**. You get one email per new episode with a link to listen. The last run time is stored in workflow static data, so each episode is sent once.\n\n### Setup\n1. Create an Apify account (the free plan includes monthly credit) and copy your API token from Apify Console → Settings → API & Integrations.\n2. In **Transcribe & summarise episodes**, create a Header Auth credential: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`.\n3. In **Send show notes**, connect Gmail.\n4. Put your podcast links and email address in **Settings**, click *Test workflow*, check your inbox, then activate.\n\n### Customization\nChange the schedule or the number of episodes per show in **Settings**, or replace Gmail with Slack, Notion or Telegram. Audio is billed by the minute and the summary is an add-on: current prices are on the Actor's [Pricing tab](https://apify.com/aemon/podcast-audio-to-text/pricing). Static data is only saved for active (production) runs, so manual test runs always look back 24 hours. One run waits up to 5 minutes, which covers one or two hour-long episodes.",
-        "height": 760,
+        "content": "## New podcast episodes to AI show notes by email\n\n### How it works\nFor podcast fans, researchers and producers. Every morning at 7:00 the workflow reads the feeds of the shows you follow and sends each episode you were not emailed yet to the [Podcast to Text](https://apify.com/aemon/podcast-audio-to-text) Actor on Apify. You get one email per episode: **AI summary, key points, chapters, quotes** and a link. Quotes that are not word for word in the transcript, and chapters with impossible times, are left out.\n\n### Setup\n1. Create an Apify account (there is a free plan) and copy your API token from Apify Console → Settings → API & Integrations.\n2. In **Transcribe & summarise episodes**, create a Header Auth credential: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`.\n3. In **Send show notes**, connect Gmail.\n4. Put your podcast links (Apple Podcasts or RSS) and email in **Settings**, run it once by hand, check your inbox, then publish (activate) it.\n\n### Customization\nChange the schedule or episodes per show, or replace Gmail with another app. Prices: [Pricing tab](https://apify.com/aemon/podcast-audio-to-text/pricing).\n\n**If something fails.** A transcript is billed once: when the AI summary fails, you get the transcript without notes. A run that fails before its transcript bills only its start and is tried again on the next runs, up to 7 times (3 when the Actor names an error); then you get the episode's link and the reason instead. A failed email is kept and sent on the next run. **Test runs do not save what they sent:** the first scheduled run transcribes and bills those episodes again, and so does a run after n8n was stopped halfway or lost the connection.\n\n**Limits:** 7 days back (24 hours on the first run), the last 300 sent episodes per show, 5 minutes per episode.",
+        "height": 880,
         "width": 540
       },
-      "id": "6768ecc5-11ce-4200-8bff-ab541618efb9",
+      "id": "f17d8d58-2092-4413-baf6-fefd39f42974",
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -18,12 +18,12 @@
     },
     {
       "parameters": {
-        "content": "## Configure\nRuns every day at 7:00. Edit the podcasts, email and episode limit in **Settings**.",
+        "content": "## Configure\nRuns every day at 7:00. Edit the podcasts, email and episode limit in **Settings**. The example show publishes every hour, so the limit of 3 means 3 short episodes a day. Keep runs an hour or more apart: two at once would transcribe and send twice.",
         "height": 340,
-        "width": 460,
+        "width": 680,
         "color": 7
       },
-      "id": "0cadcc46-3930-4a59-bf8b-f57194c3ca44",
+      "id": "50fe2bc3-418b-4779-a101-8c1a272300c2",
       "name": "Configure",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -34,33 +34,49 @@
     },
     {
       "parameters": {
-        "content": "## Transcribe and summarise\nAsks Podcast to Text for episodes since the last run, with an AI summary and chapters.",
+        "content": "## Find new episodes\nReads each show's RSS feed and picks the episodes that were not emailed yet.",
         "height": 340,
-        "width": 460,
+        "width": 680,
         "color": 7
       },
-      "id": "a9425d9f-b4ea-44f0-ad50-825cccd254ba",
-      "name": "Transcribe and summarise",
+      "id": "f064781d-849e-443d-b8d9-a1260dfcc5a4",
+      "name": "Find new episodes",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        400,
+        620,
         40
       ]
     },
     {
       "parameters": {
-        "content": "## Email the show notes\nSkips episodes already sent and emails one summary per new episode.",
+        "content": "## Transcribe and summarise\nOne Podcast to Text run per episode, three every 2 minutes. Skipped when only an earlier email is waiting.",
         "height": 340,
-        "width": 460,
+        "width": 680,
         "color": 7
       },
-      "id": "723e83ca-e31d-4b9c-a76f-907cfa2494f2",
+      "id": "11d64cf6-c6c0-4444-9920-8ef306e23929",
+      "name": "Transcribe and summarise",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Email the show notes\nAn episode is marked as sent after its email. Keep *Retry On Fail* off here: it would send again.",
+        "height": 340,
+        "width": 480,
+        "color": 7
+      },
+      "id": "a3f9f00b-19b0-40cf-848b-635faf40fdf9",
       "name": "Email the show notes",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        860,
+        1980,
         40
       ]
     },
@@ -71,12 +87,12 @@
         "width": 300,
         "color": 3
       },
-      "id": "268b74ad-1403-46d9-bc62-e1e81bf5d59c",
+      "id": "040c80b2-1106-4bef-abf0-a5d16efbd73d",
       "name": "Apify token",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        560,
+        1480,
         420
       ]
     },
@@ -91,7 +107,7 @@
           ]
         }
       },
-      "id": "138c6424-318f-4a61-97c3-1d463aaf1014",
+      "id": "9886037c-3da5-4d13-bc02-98424150998f",
       "name": "Every day at 7:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -105,19 +121,19 @@
         "assignments": {
           "assignments": [
             {
-              "id": "e8bc9487-ff32-49d9-a5c2-6a8e20e80049",
+              "id": "c2c1288e-8914-4f4f-9e33-0ab8215ae830",
               "name": "podcasts",
               "value": "https://podcasts.apple.com/us/podcast/npr-news-now/id121493675",
               "type": "string"
             },
             {
-              "id": "a6d6e539-dc2b-4001-9a1e-c0c0e9a3cd3a",
+              "id": "991761a0-5f64-47ac-b4b1-e4ada552cfc5",
               "name": "sendTo",
               "value": "you@example.com",
               "type": "string"
             },
             {
-              "id": "a6c4be75-b0c8-4a40-8d70-ad3991e8fb51",
+              "id": "75359711-8271-4b47-a847-d0532961999a",
               "name": "maxEpisodesPerPodcast",
               "value": 3,
               "type": "number"
@@ -126,7 +142,7 @@
         },
         "options": {}
       },
-      "id": "2edd0021-fb3e-4884-94cf-657b5cb0fc73",
+      "id": "50b62a54-bb0a-4cf0-9743-ecd3ae003d89",
       "name": "Settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -137,15 +153,106 @@
     },
     {
       "parameters": {
-        "jsCode": "// Episodes published since the previous run (yesterday on the first run).\nconst s = $input.first().json;\nconst state = $getWorkflowStaticData('global');\nconst since = state.lastRun || new Date(Date.now() - 24 * 3600 * 1000).toISOString();\nstate.lastRun = new Date().toISOString();\nconst urls = String(s.podcasts).split('\\n').map((u) => u.trim()).filter(Boolean);\nreturn [{ json: { since, input: {\n    urls,\n    maxEpisodesPerPodcast: Number(s.maxEpisodesPerPodcast) || 3,\n    publishedAfter: since.slice(0, 10),\n    aiSummary: true,\n    includeSegments: false,\n} } }];"
+        "jsCode": "// One item per podcast link. Apple Podcasts links need a lookup to find the show's RSS feed;\n// for an RSS link the lookup is empty (id 0) and the link itself is the feed.\nconst links = [...new Set(String($input.first().json.podcasts).split('\\n').map((l) => l.trim()).filter(Boolean))];\nif (!links.length) throw new Error('Add at least one podcast link in Settings.');\nreturn links.map((podcast) => {\n    const apple = podcast.match(/apple\\.com\\/(?:([a-z]{2})\\/)?.*\\bid(\\d+)/);\n    return { json: {\n        podcast,\n        feed: apple ? '' : podcast,\n        lookup: 'https://itunes.apple.com/lookup?country=' + (apple?.[1] || 'us') + '&id=' + (apple?.[2] || 0),\n    } };\n});"
       },
-      "id": "ce11face-b15e-4462-9839-8a80ce99804a",
-      "name": "Build Actor input",
+      "id": "9ae111e0-6b52-4d28-9370-053bc46f5039",
+      "name": "List podcasts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        460,
+        440,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.lookup }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "7c176f4d-a664-4122-87d7-9d70f918557c",
+      "name": "Find RSS feeds",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('List podcasts').item.json.feed || JSON.parse($json.data).results[0].feedUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "b20267ff-4490-4676-a60f-2ca18663172c",
+      "name": "Read RSS feeds",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per episode that was never emailed: new ones from the feeds, plus those that failed before.\nconst DAY = 24 * 3600 * 1000;\nconst ago = (days) => new Date(Date.now() - days * DAY).toISOString();\nconst limit = Number($('Settings').first().json.maxEpisodesPerPodcast) || 3;\n\nconst NAMED = { amp: '&', lt: '<', gt: '>', quot: '\"', apos: \"'\" };\nconst decode = (s) => s.replace(/&(?:#x([0-9a-f]+)|#(\\d+)|(amp|lt|gt|quot|apos));/gi, (all, hex, dec, name) => (name ? NAMED[name.toLowerCase()] : String.fromCodePoint(hex ? parseInt(hex, 16) : Number(dec))));\nconst tag = (xml, name) => {\n    const raw = xml.match(new RegExp('<' + name + '(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</' + name + '>'))?.[1] ?? '';\n    const cdata = raw.match(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/);\n    return (cdata ? cdata[1] : decode(raw)).trim();\n};\n// Episodes with an audio file and a publish date, newest first.\nconst readFeed = (xml) => {\n    const [head, ...items] = xml.split(/<item(?=[\\s>])/);\n    return items.map((item) => {\n        const audio = decode(item.match(/<enclosure\\s[^>]*?\\burl\\s*=\\s*([\"'])(.*?)\\1/)?.[2] ?? '').trim()\n            .replace(/^https?:\\/\\/prfx\\.byspotify\\.com\\/e\\//, 'https://'); // a tracking redirect that the Actor takes for a Spotify link\n        const date = new Date(tag(item, 'pubDate'));\n        return {\n            id: tag(item, 'guid') || audio,\n            show: tag(head, 'title') || 'Podcast',\n            title: tag(item, 'title') || 'Untitled episode',\n            link: tag(item, 'link') || audio,\n            audio,\n            published: Number.isNaN(date.getTime()) ? '' : date.toISOString(),\n        };\n    }).filter((e) => e.audio && e.published).sort((a, b) => b.published.localeCompare(a.published));\n};\n\nconst state = $getWorkflowStaticData('global');\nconst before = JSON.parse(JSON.stringify(state.podcasts || {}));\nconst podcasts = {}; // a podcast removed from Settings is forgotten\nconst picked = [];\nconst problems = [];\nconst answers = $input.all();\n$('List podcasts').all().forEach(({ json: { podcast } }, n) => {\n    const show = before[podcast] || { from: ago(1), sent: [], open: {} };\n    podcasts[podcast] = show;\n    const { data, error } = answers[n]?.json ?? {};\n    let episodes = [];\n    if (typeof data === 'string' && /<channel[\\s>]/.test(data)) episodes = readFeed(data);\n    else problems.push(podcast + ': no podcast RSS feed could be read here' + (error ? ' (' + (error.message || error) + ')' : ''));\n    for (const e of episodes) if (show.open[e.id]) Object.assign(show.open[e.id], e); // take over a corrected audio link\n\n    const since = [show.from, ago(7)].sort()[1];\n    const fresh = episodes.filter((e) => e.published > since && !show.sent.includes(e.id) && !show.open[e.id]).slice(0, limit);\n    // Failed episodes come on top of the limit, so they never push new ones out. Those with a finished email only wait for Gmail.\n    for (const e of [...Object.values(show.open).filter((o) => !o.email), ...fresh]) {\n        e.tries = (e.tries || 0) + 1;\n        show.open[e.id] = e;\n        // The audio file, not the show link: exactly this episode is billed, also when a newer one comes out in the meantime.\n        picked.push({ json: { podcast, episode: e, input: { urls: [e.audio], maxEpisodesPerPodcast: 1, aiSummary: true, includeSegments: false } } });\n    }\n});\nstate.podcasts = podcasts;\n\nconst waiting = Object.values(podcasts).some((show) => Object.values(show.open).some((e) => e.email));\nif (!picked.length && !waiting && !problems.length) return [];\nif (!picked.length) picked.push({ json: {} });\npicked[0].json.problems = problems;\nreturn picked;"
+      },
+      "id": "cedc5441-7903-4b31-8967-1e535ecdd51a",
+      "name": "Pick new episodes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c68bfcc9-4a2a-4326-96eb-97a711ae94c5",
+              "leftValue": "={{ !!$json.input }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e5d6c782-5a8f-4cc6-b476-e53a630728c4",
+      "name": "Anything to transcribe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        240
       ]
     },
     {
@@ -167,29 +274,37 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.input) }}",
         "options": {
-          "timeout": 330000
+          "timeout": 330000,
+          "batching": {
+            "batch": {
+              "batchSize": 3,
+              "batchInterval": 120000
+            }
+          }
         }
       },
-      "id": "ac73ed59-ea2b-475d-b1db-d5cecd38ebbf",
+      "id": "acdb0d93-c9c2-4aa2-88c7-0e851a5400a1",
       "name": "Transcribe & summarise episodes",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        680,
-        200
-      ]
+        1580,
+        160
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
-        "jsCode": "// One email per new episode with the AI show notes.\nconst since = $('Build Actor input').first().json.since;\nconst sendTo = $('Settings').first().json.sendTo;\nreturn $input.all()\n    .map((i) => i.json)\n    .filter((e) => e.status === 'ok' && e.aiSummary && (!e.publishedAt || e.publishedAt > since))\n    .map((e) => {\n        const s = e.aiSummary;\n        const lines = [\n            e.podcastTitle + ': ' + e.episodeTitle,\n            '',\n            s.summary,\n            '',\n            'Key points:',\n            ...s.keyPoints.map((p) => '• ' + p),\n            '',\n            'Chapters:',\n            s.chaptersText,\n        ];\n        if (s.quotes.length) lines.push('', 'Quotes:', ...s.quotes.map((q) => '\"' + q + '\"'));\n        lines.push('', 'Listen: ' + (e.episodeUrl || e.audioUrl));\n        return { json: { sendTo, subject: '🎙️ ' + e.podcastTitle + ': ' + e.episodeTitle, body: lines.join('\\n') } };\n    });"
+        "jsCode": "// One email per episode. The text is kept in static data until Gmail has sent it.\nconst sendTo = $('Settings').first().json.sendTo;\nconst state = $getWorkflowStaticData('global');\nconst podcasts = JSON.parse(JSON.stringify(state.podcasts || {}));\nconst picked = $('Pick new episodes').all().map((i) => i.json);\nconst answers = $input.all();\n\n// Only the words count: case, spaces, punctuation and the style of quote marks are ignored.\nconst words = (text) => ' ' + (String(text).toLowerCase().replace(/[‘’ʼ]/g, \"'\").match(/[\\p{L}\\p{M}\\p{N}]+(?:'[\\p{L}\\p{M}\\p{N}]+)*/gu) || []).join(' ') + ' ';\n\nconst source = (e) => ['Published: ' + e.published.slice(0, 10), 'Listen: ' + e.link];\n\nconst transcriptOnly = (e, row) => ({\n    subject: 'Transcript without notes: ' + e.show + ': ' + e.title,\n    body: [e.show + ': ' + e.title, '', 'There are no show notes for this episode. ' + (row.aiSummaryError || 'The AI summary is missing.'), '', ...source(e), '', 'Transcript:', row.text || '(no speech found)'].join('\\n'),\n});\n\nconst showNotes = (e, row) => {\n    const s = row.aiSummary;\n    const transcript = words(row.text);\n    const allQuotes = s.quotes || [];\n    const quotes = allQuotes.filter((q) => transcript.includes(words(q)));\n    // Chapter times start at zero, rise, and stay within the episode.\n    const chapters = s.chapters || [];\n    const timesOk = chapters.length > 0 && chapters[0].start === 0\n        && chapters.every((c, i) => c.start < row.durationSec && (i === 0 || c.start > chapters[i - 1].start));\n    const leftOut = [];\n    if (chapters.length && !timesOk) leftOut.push('chapters (their times do not fit the episode)');\n    if (quotes.length < allQuotes.length) leftOut.push(allQuotes.length - quotes.length + ' quote(s) not found word for word in the transcript');\n\n    const lines = [e.show + ': ' + e.title, '', s.summary];\n    if (s.keyPoints?.length) lines.push('', 'Key points:', ...s.keyPoints.map((p) => '• ' + p));\n    if (timesOk) lines.push('', 'Chapters:', s.chaptersText);\n    if (quotes.length) lines.push('', 'Quotes:', ...quotes.map((q) => '\"' + q + '\"'));\n    if (leftOut.length) lines.push('', 'Left out: ' + leftOut.join('; ') + '.');\n    lines.push('', ...source(e));\n    return { subject: '🎙️ ' + e.show + ': ' + e.title, body: lines.join('\\n') };\n};\n\nconst failures = [];\npicked.forEach(({ podcast, episode, input }, n) => {\n    if (!input) return;\n    const show = podcasts[podcast] ??= { sent: [], open: {} }; // empty only when this node is tested on its own\n    const e = show.open[episode.id] ??= episode;\n    const row = answers.map((i) => i.json).find((r) => r.inputUrl === input.urls[0]);\n    if (row?.status === 'ok') {\n        // The transcript is paid for: without a summary it is sent as it is, because another try would bill it again.\n        e.email = row.aiSummary ? showNotes(e, row) : transcriptOnly(e, row);\n        return;\n    }\n    const callError = answers.find((i) => i.pairedItem?.item === n)?.json.error;\n    const reason = row ? row.error || 'The Actor gave no reason.' : callError?.message || callError || 'Apify returned nothing.';\n    // Nothing was transcribed. 3 tries for an error row, 7 when Apify did not answer (bad token, outage, longer than 5 minutes).\n    if (e.tries >= (row ? 3 : 7)) {\n        e.email = {\n            subject: 'No show notes for ' + e.show + ': ' + e.title,\n            body: ['This episode could not be transcribed and will not be tried again.', '', 'Reason: ' + reason, '', ...source(e)].join('\\n'),\n        };\n    } else {\n        failures.push(e.title + ': ' + reason);\n    }\n});\nstate.podcasts = podcasts;\n\nconst emails = Object.entries(podcasts).flatMap(([podcast, show]) => Object.values(show.open)\n    .filter((e) => e.email)\n    .map((e) => ({ json: { podcast, episodeId: e.id, sendTo, ...e.email } })));\nconst problems = picked[0].problems;\nif (problems.length) emails.push({ json: { podcast: '', episodeId: '', sendTo, subject: 'Podcast feeds that could not be read today', body: [...problems, '', 'They are read again on the next run. Episodes from the last 7 days are not lost.'].join('\\n') } });\nif (!emails.length) throw new Error('No show notes today, the next run tries again. ' + failures.join(' | '));\nreturn emails;"
       },
-      "id": "019ca134-66cd-4738-aac1-8dc317e42432",
+      "id": "27e1496b-ea8b-49fe-8ff8-e0fe6f45a07a",
       "name": "Write show notes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        920,
-        200
+        1800,
+        260
       ]
     },
     {
@@ -202,12 +317,26 @@
           "appendAttribution": false
         }
       },
-      "id": "65abf980-03d7-48c1-be02-235d98e50912",
+      "id": "7f0b31b3-41a6-475f-b17a-3764f4b35927",
       "name": "Send show notes",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1140,
+        2040,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// An episode is marked as sent only here, after its email. A failed email stays in static data for the next run.\nconst state = $getWorkflowStaticData('global');\nconst podcasts = JSON.parse(JSON.stringify(state.podcasts || {}));\nconst emails = $('Write show notes').all().map((i) => i.json);\nconst errors = [];\n$input.all().forEach((item, n) => {\n    const email = emails[item.pairedItem?.item ?? n];\n    // If the email node fails as a whole, n8n passes its input on unchanged: our own fields come back and nothing was sent.\n    const error = 'episodeId' in item.json ? 'the email node did not run' : item.json.error;\n    if (error) {\n        errors.push(email.subject + ': ' + (error.message || error));\n        return;\n    }\n    const show = podcasts[email.podcast];\n    if (!show) return; // the message about feeds that could not be read\n    delete show.open[email.episodeId];\n    show.sent = [...show.sent, email.episodeId].slice(-300);\n});\nif (errors.length === emails.length) throw new Error('No email could be sent, the next run tries again. ' + errors.join(' | '));\nstate.podcasts = podcasts;\nreturn [{ json: { sent: emails.length - errors.length, waitingForNextRun: errors } }];"
+      },
+      "id": "13c1fbdb-cc60-41ad-b5f9-1f1080502baf",
+      "name": "Remember what was sent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2260,
         200
       ]
     }
@@ -228,18 +357,69 @@
       "main": [
         [
           {
-            "node": "Build Actor input",
+            "node": "List podcasts",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build Actor input": {
+    "List podcasts": {
+      "main": [
+        [
+          {
+            "node": "Find RSS feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find RSS feeds": {
+      "main": [
+        [
+          {
+            "node": "Read RSS feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read RSS feeds": {
+      "main": [
+        [
+          {
+            "node": "Pick new episodes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick new episodes": {
+      "main": [
+        [
+          {
+            "node": "Anything to transcribe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to transcribe?": {
       "main": [
         [
           {
             "node": "Transcribe & summarise episodes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write show notes",
             "type": "main",
             "index": 0
           }
@@ -262,6 +442,17 @@
         [
           {
             "node": "Send show notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send show notes": {
+      "main": [
+        [
+          {
+            "node": "Remember what was sent",
             "type": "main",
             "index": 0
           }
